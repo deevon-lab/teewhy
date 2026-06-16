@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purchase — tewehygadgets</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060610;--surf:#0f0f1e;--card:#161628;--brd:#22223a;
+  --orange:#ff5a1f;--orange-dim:rgba(255,90,31,.15);--orange-glow:rgba(255,90,31,.3);
+  --teal:#00c9a7;--txt:#eeeeff;--muted:#7070a0;--faint:#333355;
+  --success:#22c55e;--success-dim:rgba(34,197,94,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;min-height:100vh}
+
+/* ── NAV ── */
+.nav{
+  height:66px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;border-bottom:1px solid var(--brd);
+  background:var(--bg);position:sticky;top:0;z-index:100;
+}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.45rem;text-decoration:none;color:var(--txt);letter-spacing:-.5px}
+.logo b{color:var(--orange)}
+.back-btn{display:flex;align-items:center;gap:.5rem;color:var(--muted);text-decoration:none;font-size:.875rem;font-weight:500;transition:color .2s;border:1px solid var(--brd);padding:.38rem .9rem;border-radius:8px}
+.back-btn:hover{color:var(--txt);border-color:var(--muted)}
+
+/* ── LAYOUT ── */
+.page{max-width:960px;margin:0 auto;padding:3rem 2rem 5rem;display:grid;grid-template-columns:1fr 1.1fr;gap:2.5rem;align-items:start}
+@media(max-width:700px){.page{grid-template-columns:1fr;padding:2rem 1.25rem 4rem}.nav{padding:0 1.25rem}.preview{position:relative;top:auto}}
+
+/* ── PHONE PREVIEW ── */
+.preview{background:var(--card);border:1px solid var(--brd);border-radius:20px;overflow:hidden;position:sticky;top:90px}
+.preview img{width:100%;height:240px;object-fit:cover;display:block}
+.prev-no-img{width:100%;height:240px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--surf),var(--brd));color:var(--muted);font-size:.85rem}
+.prev-body{padding:1.5rem}
+.prev-cond{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--orange);margin-bottom:.4rem}
+.prev-cond.used{color:var(--teal)}
+.prev-name{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:.5rem}
+.prev-desc{color:var(--muted);font-size:.85rem;line-height:1.6;margin-bottom:1rem}
+.prev-price{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;color:var(--orange)}
+.prev-not-found{text-align:center;padding:3rem 2rem;color:var(--muted)}
+.prev-not-found h3{font-family:'Syne',sans-serif;color:var(--txt);margin-bottom:.5rem}
+
+/* ── FORM ── */
+.form-box{background:var(--card);border:1px solid var(--brd);border-radius:20px;padding:2.25rem}
+.form-head{margin-bottom:2rem}
+.form-head h2{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;margin-bottom:.4rem}
+.form-head p{color:var(--muted);font-size:.87rem;line-height:1.55}
+.form-group{margin-bottom:1.4rem}
+.form-group label{display:block;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin-bottom:.55rem}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;background:var(--surf);border:1px solid var(--brd);color:var(--txt);
+  padding:.82rem 1rem;border-radius:10px;font-family:'Outfit',sans-serif;font-size:.95rem;
+  transition:border-color .2s,box-shadow .2s;outline:none;
+}
+.form-group input::placeholder,.form-group textarea::placeholder{color:var(--faint)}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,90,31,.12)}
+.form-group textarea{resize:vertical;min-height:80px}
+.submit-btn{
+  width:100%;background:var(--orange);color:#fff;border:none;
+  padding:.92rem;border-radius:10px;font-family:'Outfit',sans-serif;
+  font-size:1rem;font-weight:600;cursor:pointer;transition:all .25s;
+  letter-spacing:.3px;box-shadow:0 4px 20px var(--orange-glow);
+  margin-top:.5rem;
+}
+.submit-btn:hover{background:#e84c14;transform:translateY(-2px);box-shadow:0 8px 28px var(--orange-glow)}
+.submit-btn:disabled{background:var(--faint);box-shadow:none;cursor:not-allowed;transform:none}
+
+/* ── NOTE ── */
+.note{background:var(--orange-dim);border:1px solid rgba(255,90,31,.2);border-radius:10px;padding:.9rem 1rem;margin-top:1.25rem;font-size:.82rem;color:var(--muted);line-height:1.5}
+.note strong{color:var(--orange)}
+
+/* ── SUCCESS ── */
+.success-wrap{display:none;flex-direction:column;align-items:center;text-align:center;padding:3rem 2rem}
+.success-wrap.show{display:flex}
+.success-ico{width:72px;height:72px;background:var(--success-dim);border:2px solid var(--success);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:1.5rem}
+.success-wrap h2{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;margin-bottom:.75rem}
+.success-wrap p{color:var(--muted);font-size:.9rem;line-height:1.65;max-width:340px;margin-bottom:1.75rem}
+.success-detail{background:var(--surf);border:1px solid var(--brd);border-radius:12px;padding:1.25rem;width:100%;text-align:left;margin-bottom:1.75rem;font-size:.87rem}
+.success-detail div{display:flex;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid var(--brd)}
+.success-detail div:last-child{border-bottom:none}
+.success-detail .lbl{color:var(--muted)}
+.success-detail .val{font-weight:500;text-align:right;max-width:55%}
+.home-btn{background:var(--orange);color:#fff;padding:.82rem 2.2rem;border-radius:9px;text-decoration:none;font-weight:600;font-size:.92rem;transition:all .25s;box-shadow:0 4px 20px var(--orange-glow)}
+.home-btn:hover{background:#e84c14;transform:translateY(-2px)}
+
+/* ── LOADING ── */
+.loading{text-align:center;padding:5rem 2rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="logo">TEEWHY<b>Gadgets</b></a>
+  <a href="index.html" class="back-btn">← Back to Store</a>
+</nav>
+
+<div class="page" id="page">
+  <div class="loading">Loading phone details…</div>
+</div>
+
+<script>
+/* ──────── HELPERS ──────── */
+const DB_NAME = 'PhoneVaultDB';
+const DB_VERSION = 1;
+const IMAGES_STORE = 'images';
+const esc = s => { const d = document.createElement('div'); d.appendChild(document.createTextNode(s||'')); return d.innerHTML; };
+const getPhones = () => JSON.parse(localStorage.getItem('pv_phones') || '[]');
+const getOrders = () => JSON.parse(localStorage.getItem('pv_orders') || '[]');
+const saveOrders = o => localStorage.setItem('pv_orders', JSON.stringify(o));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+let dbPromise = null;
+function openDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(IMAGES_STORE)) {
+        db.createObjectStore(IMAGES_STORE, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+function getImageFromDB(id) {
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(IMAGES_STORE, 'readonly');
+    const store = tx.objectStore(IMAGES_STORE);
+    const req = store.get(id);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }));
+}
+async function getPhoneImage(p) {
+  if (p.imageId) {
+    try {
+      const record = await getImageFromDB(p.imageId);
+      if (record && record.blob) {
+        const url = URL.createObjectURL(record.blob);
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        return url;
+      }
+    } catch (e) {
+      console.warn('IndexedDB image load failed', e);
+    }
+  }
+  return p.image || '';
+}
+
+/* ──────── LOAD PHONE ──────── */
+const params = new URLSearchParams(location.search);
+const phoneId = params.get('id');
+const phone = getPhones().find(p => p.id === phoneId);
+
+function render() {
+  const page = document.getElementById('page');
+
+  if (!phone) {
+    page.innerHTML = `
+      <div style="grid-column:1/-1">
+        <div class="form-box" style="text-align:center;padding:3.5rem">
+          <div style="font-size:2.5rem;margin-bottom:1rem">😕</div>
+          <h3 style="font-family:'Syne',sans-serif;margin-bottom:.6rem">Phone Not Found</h3>
+          <p style="color:var(--muted);margin-bottom:1.75rem">This listing may have been removed or the link is incorrect.</p>
+          <a href="index.html" class="home-btn">← Back to Store</a>
+        </div>
+      </div>`;
+    return;
+  }
+
+  getPhoneImage(phone).then(imgSrc => {
+    page.innerHTML = `
+    <!-- PREVIEW -->
+    <div class="preview">
+      ${imgSrc ? `<img src="${imgSrc}" alt="${esc(phone.name)}">` : `<div class="prev-no-img">No Image Available</div>`}
+      <div class="prev-body">
+        <div class="prev-cond ${phone.category === 'old' ? 'used' : ''}">${phone.category === 'new' ? '✦ Brand New Iphone' : '◈ Pre-Owned'}</div>
+        <div class="prev-name">${esc(phone.name)}</div>
+        <div class="prev-desc">${esc(phone.description || '')}</div>
+        <div class="prev-price">₦${Number(phone.price).toLocaleString()}</div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-box">
+      <div id="formSection">
+        <div class="form-head">
+          <h2>Place Your Order</h2>
+          <p>Fill in your details below and the seller will contact you via WhatsApp to confirm your purchase.</p>
+        </div>
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="fName" placeholder="e.g. Emeka Okonkwo" maxlength="80">
+        </div>
+        <div class="form-group">
+          <label>Your Location / Address *</label>
+          <input type="text" id="fLocation" placeholder="e.g. Surulere, Lagos" maxlength="120">
+        </div>
+        <div class="form-group">
+          <label>WhatsApp Number *</label>
+          <input type="tel" id="fWhatsapp" placeholder="e.g. 08012345678" maxlength="20">
+        </div>
+        <div class="form-group">
+          <label>Additional Note (optional)</label>
+          <textarea id="fNote" placeholder="Any questions or special requests?"></textarea>
+        </div>
+        <button class="submit-btn" id="submitBtn" onclick="submitOrder()">Send Order Enquiry →</button>
+        <div class="note"><strong>Note:</strong> Submitting this form does not finalise the purchase. The seller will reach out to confirm availability and payment.</div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="success-wrap" id="successSection">
+        <div class="success-ico">✓</div>
+        <h2>Order Sent!</h2>
+        <p>Your enquiry has been received. The seller will contact you on WhatsApp shortly to confirm your order.</p>
+        <div class="success-detail" id="orderSummary"></div>
+        <a href="index.html" class="home-btn">Back to Store</a>
+      </div>
+    </div>`;
+  });
+}
+
+/* ──────── SUBMIT ──────── */
+function submitOrder() {
+  const name = document.getElementById('fName').value.trim();
+  const location = document.getElementById('fLocation').value.trim();
+  const whatsapp = document.getElementById('fWhatsapp').value.trim();
+  const note = document.getElementById('fNote').value.trim();
+
+  if (!name) { alert('Please enter your full name.'); document.getElementById('fName').focus(); return; }
+  if (!location) { alert('Please enter your location.'); document.getElementById('fLocation').focus(); return; }
+  if (!whatsapp) { alert('Please enter your WhatsApp number.'); document.getElementById('fWhatsapp').focus(); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+
+  getPhoneImage(phone).then(phoneImageUrl => {
+    setTimeout(() => {
+      const order = {
+        id: uid(),
+        phoneId: phone.id,
+        phoneName: phone.name,
+        phoneImage: phoneImageUrl || '',
+        phoneImageId: phone.imageId || '',
+        phonePrice: phone.price,
+        phoneCategory: phone.category,
+        customerName: name,
+        location,
+        whatsapp,
+        note,
+        date: new Date().toISOString(),
+        read: false
+      };
+
+      const orders = getOrders();
+      orders.unshift(order);
+      saveOrders(orders);
+
+      // Trigger notification
+      fireNotification(order);
+
+      // Show success
+      document.getElementById('formSection').style.display = 'none';
+      const success = document.getElementById('successSection');
+      success.classList.add('show');
+      document.getElementById('orderSummary').innerHTML = `
+        <div><span class="lbl">Phone</span><span class="val">${esc(phone.name)}</span></div>
+        <div><span class="lbl">Price</span><span class="val">₦${Number(phone.price).toLocaleString()}</span></div>
+        <div><span class="lbl">Your Name</span><span class="val">${esc(name)}</span></div>
+        <div><span class="lbl">Location</span><span class="val">${esc(location)}</span></div>
+        <div><span class="lbl">WhatsApp</span><span class="val">${esc(whatsapp)}</span></div>
+        <div><span class="lbl">Order Ref</span><span class="val" style="font-size:.78rem;color:var(--muted)">#${order.id.toUpperCase()}</span></div>`;
+    }, 800);
+  });
+}
+
+/* ──────── BROWSER NOTIFICATION ──────── */
+function fireNotification(order) {
+  if (!('Notification' in window)) return;
+
+  const send = () => {
+    try {
+      new Notification('📦 New Order — PhoneVault', {
+        body: `${order.customerName} wants to buy ${order.phoneName}`,
+        icon: 'https://via.placeholder.com/64/ff5a1f/ffffff?text=PV',
+        tag: 'pv-order-' + order.id
+      });
+    } catch(e) {}
+  };
+
+  if (Notification.permission === 'granted') {
+    send();
+  } else if (Notification.permission === 'default') {
+    Notification.requestPermission().then(p => { if (p === 'granted') send(); });
+  }
+}
+
+/* ──────── INIT ──────── */
+render();
+</script>
+</body>
+</html>

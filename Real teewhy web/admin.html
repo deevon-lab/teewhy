@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Teewhygadget</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060610;--surf:#0f0f1e;--card:#161628;--brd:#22223a;
+  --orange:#ff5a1f;--orange-dim:rgba(255,90,31,.15);--orange-glow:rgba(255,90,31,.28);
+  --teal:#00c9a7;--teal-dim:rgba(0,201,167,.12);
+  --txt:#eeeeff;--muted:#7070a0;--faint:#2a2a45;--faint2:#333355;
+  --danger:#ef4444;--danger-dim:rgba(239,68,68,.12);
+  --success:#22c55e;--success-dim:rgba(34,197,94,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;min-height:100vh}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--faint2);border-radius:3px}
+
+/* ═══════════════ LOGIN SCREEN ═══════════════ */
+#loginScreen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:2rem;
+  background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(255,90,31,.08) 0%,transparent 65%);
+}
+.login-box{background:var(--card);border:1px solid var(--brd);border-radius:22px;padding:2.75rem;width:100%;max-width:420px}
+.login-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.6rem;margin-bottom:.35rem;text-align:center}
+.login-logo b{color:var(--orange)}
+.login-sub{text-align:center;color:var(--muted);font-size:.875rem;margin-bottom:2.25rem}
+.lg-group{margin-bottom:1.4rem}
+.lg-group label{display:block;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin-bottom:.55rem}
+.lg-group input{
+  width:100%;background:var(--surf);border:1px solid var(--brd);color:var(--txt);
+  padding:.82rem 1rem;border-radius:10px;font-family:'Outfit',sans-serif;font-size:.95rem;
+  transition:border-color .2s,box-shadow .2s;outline:none;
+}
+.lg-group input:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-dim)}
+.lg-group input::placeholder{color:var(--faint2)}
+.login-btn{
+  width:100%;background:var(--orange);color:#fff;border:none;padding:.92rem;
+  border-radius:10px;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:600;
+  cursor:pointer;transition:all .25s;box-shadow:0 4px 20px var(--orange-glow);
+}
+.login-btn:hover{background:#e84c14;transform:translateY(-2px);box-shadow:0 8px 28px var(--orange-glow)}
+.login-err{background:var(--danger-dim);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:.7rem 1rem;font-size:.83rem;color:var(--danger);margin-bottom:1.25rem;display:none}
+.login-hint{text-align:center;color:var(--faint2);font-size:.78rem;margin-top:1.25rem}
+.login-hint b{color:var(--muted)}
+
+/* ═══════════════ DASHBOARD ═══════════════ */
+#dashboard{display:none}
+
+/* ── HEADER ── */
+.header{
+  background:var(--surf);border-bottom:1px solid var(--brd);
+  padding:0 2rem;height:66px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.header-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;letter-spacing:-.5px}
+.header-logo b{color:var(--orange)}
+.header-logo small{background:var(--orange-dim);color:var(--orange);font-size:.65rem;font-weight:700;padding:.2rem .55rem;border-radius:4px;margin-left:.5rem;vertical-align:middle;font-family:'Outfit',sans-serif;letter-spacing:1px;text-transform:uppercase}
+.header-right{display:flex;align-items:center;gap:1rem}
+.notif-bell{
+  position:relative;background:var(--faint);border:1px solid var(--brd);color:var(--muted);
+  padding:.4rem .6rem;border-radius:8px;cursor:pointer;font-size:1rem;
+  transition:all .2s;border:none;
+}
+.notif-bell:hover{background:var(--card);color:var(--txt)}
+.notif-badge{
+  position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;
+  font-size:.6rem;font-weight:700;padding:.15rem .35rem;border-radius:100px;
+  min-width:16px;text-align:center;display:none;
+}
+.notif-badge.show{display:block}
+.view-store{color:var(--muted);text-decoration:none;font-size:.82rem;font-weight:500;border:1px solid var(--brd);padding:.38rem .85rem;border-radius:7px;transition:all .2s}
+.view-store:hover{color:var(--txt);border-color:var(--muted)}
+.logout-btn{background:none;border:1px solid var(--brd);color:var(--muted);padding:.38rem .85rem;border-radius:7px;cursor:pointer;font-size:.82rem;font-family:'Outfit',sans-serif;transition:all .2s}
+.logout-btn:hover{border-color:var(--danger);color:var(--danger)}
+
+/* ── TABS ── */
+.tabs-bar{background:var(--surf);border-bottom:1px solid var(--brd);padding:0 2rem;display:flex;gap:0}
+.tab-btn{
+  background:none;border:none;color:var(--muted);padding:1rem 1.35rem;
+  font-family:'Outfit',sans-serif;font-size:.875rem;font-weight:500;
+  cursor:pointer;transition:color .2s;position:relative;border-bottom:2px solid transparent;
+  display:flex;align-items:center;gap:.5rem;
+}
+.tab-btn.active{color:var(--orange);border-bottom-color:var(--orange)}
+.tab-btn:hover:not(.active){color:var(--txt)}
+.tab-count{background:var(--orange-dim);color:var(--orange);font-size:.68rem;font-weight:700;padding:.1rem .4rem;border-radius:100px}
+.tab-count.new-count{background:var(--danger-dim);color:var(--danger)}
+
+/* ── CONTENT ── */
+.content{max-width:1100px;margin:0 auto;padding:2.5rem 2rem}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.panel-title{font-family:'Syne',sans-serif;font-size:1.45rem;font-weight:700;margin-bottom:.4rem}
+.panel-sub{color:var(--muted);font-size:.875rem;margin-bottom:2.25rem}
+
+/* ── ADD PHONE FORM ── */
+.add-form{background:var(--card);border:1px solid var(--brd);border-radius:20px;padding:2.25rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}.tabs-bar{padding:0 1rem}.content{padding:2rem 1.25rem}.header{padding:0 1.25rem}}
+.fg{margin-bottom:1.35rem}
+.fg label{display:block;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin-bottom:.55rem}
+.fg input,.fg select,.fg textarea{
+  width:100%;background:var(--surf);border:1px solid var(--brd);color:var(--txt);
+  padding:.82rem 1rem;border-radius:10px;font-family:'Outfit',sans-serif;font-size:.95rem;
+  transition:border-color .2s,box-shadow .2s;outline:none;
+  -webkit-appearance:none;appearance:none;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-dim)}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--faint2)}
+.fg select option{background:var(--card)}
+.fg textarea{resize:vertical;min-height:90px}
+
+/* ── IMAGE UPLOAD ── */
+.img-upload-area{
+  border:2px dashed var(--brd);border-radius:12px;
+  padding:0;overflow:hidden;transition:border-color .25s;cursor:pointer;
+  position:relative;
+}
+.img-upload-area:hover{border-color:var(--orange)}
+.img-upload-area.has-img{border-style:solid;border-color:var(--orange)}
+.img-upload-label{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.65rem;padding:2.25rem 1.5rem;cursor:pointer;min-height:160px;
+}
+.upload-icon{width:52px;height:52px;background:var(--faint);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.upload-icon svg{width:24px;height:24px;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.upload-txt{text-align:center}
+.upload-txt strong{display:block;font-size:.92rem;color:var(--txt);margin-bottom:.2rem}
+.upload-txt span{color:var(--muted);font-size:.8rem}
+.upload-file-input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.img-preview{width:100%;max-height:220px;object-fit:cover;display:block;border-radius:10px}
+.img-preview-wrap{position:relative}
+.remove-img{
+  position:absolute;top:.5rem;right:.5rem;background:rgba(0,0,0,.7);color:#fff;
+  border:none;border-radius:6px;padding:.3rem .6rem;font-size:.75rem;cursor:pointer;
+  transition:background .2s;
+}
+.remove-img:hover{background:var(--danger)}
+
+.add-btn{
+  background:var(--orange);color:#fff;border:none;padding:.88rem 2rem;
+  border-radius:10px;font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;
+  cursor:pointer;transition:all .25s;box-shadow:0 4px 18px var(--orange-glow);
+}
+.add-btn:hover{background:#e84c14;transform:translateY(-2px);box-shadow:0 8px 26px var(--orange-glow)}
+.add-btn:disabled{background:var(--faint2);box-shadow:none;cursor:not-allowed;transform:none}
+
+/* ── PHONE LIST ── */
+.manage-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.25rem}
+.mgmt-card{background:var(--card);border:1px solid var(--brd);border-radius:16px;overflow:hidden}
+.mgmt-card img{width:100%;height:170px;object-fit:cover;display:block}
+.mgmt-no-img{width:100%;height:170px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--surf),var(--brd));color:var(--muted);font-size:.8rem}
+.mgmt-body{padding:1.1rem}
+.mgmt-cond{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--orange);margin-bottom:.3rem}
+.mgmt-cond.used{color:var(--teal)}
+.mgmt-name{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.25rem;line-height:1.3}
+.mgmt-price{color:var(--orange);font-weight:600;font-size:.95rem;margin-bottom:.1rem}
+.mgmt-desc{color:var(--muted);font-size:.8rem;line-height:1.5;margin-bottom:.9rem;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.del-btn{
+  width:100%;background:var(--danger-dim);color:var(--danger);border:1px solid rgba(239,68,68,.25);
+  padding:.6rem;border-radius:8px;font-family:'Outfit',sans-serif;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+}
+.del-btn:hover{background:var(--danger);color:#fff}
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--muted);font-size:.9rem}
+.empty-state strong{display:block;font-family:'Syne',sans-serif;font-size:1.05rem;color:var(--faint2);margin-bottom:.4rem}
+
+/* ── ORDERS ── */
+.orders-list{display:flex;flex-direction:column;gap:1.25rem}
+.order-card{
+  background:var(--card);border:1px solid var(--brd);border-radius:16px;overflow:hidden;
+  transition:border-color .2s;
+}
+.order-card.unread{border-left:3px solid var(--orange)}
+.order-card.unread .order-header{background:rgba(255,90,31,.04)}
+.order-header{
+  display:flex;align-items:center;gap:1rem;padding:1.25rem 1.5rem;
+  cursor:pointer;user-select:none;
+}
+.order-phone-img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--surf)}
+.order-phone-no-img{width:56px;height:56px;border-radius:10px;background:var(--faint);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.7rem;flex-shrink:0}
+.order-meta{flex:1;min-width:0}
+.order-phone-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-buyer{color:var(--muted);font-size:.83rem}
+.order-time{color:var(--faint2);font-size:.75rem;white-space:nowrap;flex-shrink:0}
+.order-badge{background:var(--orange-dim);color:var(--orange);font-size:.66rem;font-weight:700;padding:.18rem .5rem;border-radius:4px;flex-shrink:0;letter-spacing:.5px;text-transform:uppercase}
+.order-badge.read-badge{background:var(--success-dim);color:var(--success)}
+.order-body{
+  display:none;padding:0 1.5rem 1.5rem;
+  border-top:1px solid var(--brd);
+}
+.order-body.open{display:block;padding-top:1.25rem}
+.order-details{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-bottom:1.25rem}
+.od-item .od-lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin-bottom:.3rem;font-weight:600}
+.od-item .od-val{font-size:.92rem;font-weight:500;word-break:break-all}
+.wa-btn{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:var(--success-dim);color:var(--success);border:1px solid rgba(34,197,94,.25);
+  padding:.6rem 1.2rem;border-radius:8px;text-decoration:none;font-size:.85rem;font-weight:600;
+  transition:all .2s;
+}
+.wa-btn:hover{background:var(--success);color:#fff}
+.del-order-btn{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:none;color:var(--danger);border:1px solid rgba(239,68,68,.2);
+  padding:.6rem 1.2rem;border-radius:8px;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif;margin-left:.75rem;
+}
+.del-order-btn:hover{background:var(--danger);color:#fff}
+.order-note{background:var(--surf);border:1px solid var(--brd);border-radius:8px;padding:.8rem 1rem;font-size:.83rem;color:var(--muted);line-height:1.5;margin-top:.75rem}
+.order-note strong{color:var(--txt)}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:1.75rem;right:1.75rem;z-index:9999;
+  background:var(--surf);border:1px solid var(--brd);border-left:3px solid var(--orange);
+  border-radius:14px;padding:1.05rem 1.35rem 1.05rem 1.1rem;
+  max-width:310px;display:flex;align-items:flex-start;gap:.8rem;
+  box-shadow:0 12px 40px rgba(0,0,0,.45);
+  transform:translateX(115%);transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.toast.show{transform:translateX(0)}
+.t-ico{font-size:1.15rem;flex-shrink:0;margin-top:1px}
+.t-title{font-weight:600;font-size:.86rem;margin-bottom:.15rem}
+.t-body{color:var(--muted);font-size:.78rem;line-height:1.4}
+.t-close{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem;flex-shrink:0;padding:0}
+
+/* ── CONFIRM MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:800;
+  display:flex;align-items:center;justify-content:center;padding:1.5rem;
+  display:none;
+}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--brd);border-radius:20px;padding:2.25rem;max-width:380px;width:100%;text-align:center}
+.modal h3{font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:700;margin-bottom:.65rem}
+.modal p{color:var(--muted);font-size:.875rem;line-height:1.6;margin-bottom:1.75rem}
+.modal-btns{display:flex;gap:.75rem;justify-content:center}
+.modal-cancel{background:none;border:1px solid var(--brd);color:var(--muted);padding:.72rem 1.5rem;border-radius:9px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:.9rem;transition:all .2s}
+.modal-cancel:hover{border-color:var(--muted);color:var(--txt)}
+.modal-confirm{background:var(--danger);border:none;color:#fff;padding:.72rem 1.5rem;border-radius:9px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:600;transition:all .2s}
+.modal-confirm:hover{background:#dc2626}
+
+/* ── NOTIFICATION PANEL ── */
+.notif-panel{
+  position:fixed;top:66px;right:0;width:340px;max-height:70vh;
+  background:var(--surf);border:1px solid var(--brd);border-radius:0 0 0 16px;
+  box-shadow:-8px 8px 32px rgba(0,0,0,.4);z-index:200;
+  display:none;overflow-y:auto;
+}
+.notif-panel.open{display:block}
+.np-header{padding:1rem 1.25rem;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between}
+.np-header h4{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700}
+.np-clear{background:none;border:none;color:var(--muted);font-size:.78rem;cursor:pointer;transition:color .2s;font-family:'Outfit',sans-serif}
+.np-clear:hover{color:var(--orange)}
+.np-item{padding:.9rem 1.25rem;border-bottom:1px solid var(--brd);cursor:pointer;transition:background .2s}
+.np-item:hover{background:var(--card)}
+.np-item.unread{border-left:2px solid var(--orange)}
+.np-phone{font-size:.87rem;font-weight:600;margin-bottom:.2rem}
+.np-buyer{color:var(--muted);font-size:.78rem}
+.np-time{color:var(--faint2);font-size:.72rem;margin-top:.2rem}
+.np-empty{padding:2rem;text-align:center;color:var(--muted);font-size:.85rem}
+
+hr.rule{border:none;border-top:1px solid var(--brd)}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ MODAL ═══════════════ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">Confirm Delete</h3>
+    <p id="modalMsg">Are you sure you want to delete this item? This cannot be undone.</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-confirm" id="modalConfirm">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TOAST ═══════════════ -->
+<div class="toast" id="toast">
+  <div class="t-ico" id="tIco">✓</div>
+  <div>
+    <div class="t-title" id="tTitle"></div>
+    <div class="t-body" id="tBody"></div>
+  </div>
+  <button class="t-close" onclick="hideToast()">✕</button>
+</div>
+
+<!-- ═══════════════ LOGIN SCREEN ═══════════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">TEEWHY<b>Gadgets</b></div>
+    <div class="login-sub">Admin Dashboard — Seller Access Only</div>
+    <div class="login-err" id="loginErr">Incorrect password. Please try again.</div>
+    <div class="lg-group">
+      <label>Admin Password</label>
+      <input type="password" id="pwInput" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Login to Dashboard</button>
+    <!-- <div class="login-hint">Default password: <b>admin123</b> — change in script settings</div> -->
+  </div>
+</div>
+
+<!-- ═══════════════ DASHBOARD ═══════════════ -->
+<div id="dashboard">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-logo">TEEWHY<b>Gadgets</b><small>Admin</small></div>
+    <div class="header-right">
+      <div style="position:relative">
+        <button class="notif-bell" onclick="toggleNotifPanel()" title="Notifications">🔔
+          <span class="notif-badge" id="notifBadge">0</span>
+        </button>
+        <!-- NOTIF PANEL -->
+        <div class="notif-panel" id="notifPanel">
+          <div class="np-header">
+            <h4>Order Notifications</h4>
+            <button class="np-clear" onclick="markAllRead()">Mark all read</button>
+          </div>
+          <div id="notifList"><div class="np-empty">No notifications yet.</div></div>
+        </div>
+      </div>
+      <a href="index.html" class="view-store" target="_blank">View Store ↗</a>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" onclick="switchTab('add')" id="tab-add">
+      + Add Phone
+    </button>
+    <button class="tab-btn" onclick="switchTab('manage')" id="tab-manage">
+      Manage Phones <span class="tab-count" id="manageCount">0</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('orders')" id="tab-orders">
+      Orders <span class="tab-count new-count" id="ordersCount">0</span>
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ── TAB: ADD PHONE ── -->
+    <div class="tab-panel active" id="panel-add">
+      <div class="panel-title">Add New Phone Listing</div>
+      <div class="panel-sub">Upload a phone with its details. It will appear on the customer store immediately.</div>
+      <div class="add-form">
+        <div class="fg">
+          <label>Phone Image</label>
+          <div class="img-upload-area" id="uploadArea">
+            <img class="img-preview" id="imgPreview" style="display:none" alt="Preview">
+            <label class="img-upload-label" id="uploadLabel" for="imgInput">
+              <div class="upload-icon">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="upload-txt">
+                <strong>Click to upload phone image</strong>
+                <span>JPG, PNG, WEBP — max 8MB</span>
+              </div>
+            </label>
+            <input type="file" id="imgInput" class="upload-file-input" accept="image/*" onchange="previewImage(this)">
+          </div>
+          <div id="imgRemoveWrap" style="margin-top:.6rem;display:none">
+            <button type="button" class="del-btn" style="width:auto;padding:.45rem 1rem;font-size:.8rem" onclick="removeImage()">Remove Image</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="fg">
+            <label>Phone Name / Model *</label>
+            <input type="text" id="fName" placeholder="e.g. iPhone 15 Pro Max 256GB">
+          </div>
+          <div class="fg">
+            <label>Price (₦) *</label>
+            <input type="number" id="fPrice" placeholder="e.g. 850000" min="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="fg">
+            <label>Category *</label>
+            <select id="fCat">
+              <option value="">— Select Category —</option>
+              <option value="new">New iphone</option>
+              <option value="old">Pre-Owned iphone / Used</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Storage / RAM</label>
+            <input type="text" id="fStorage" placeholder="e.g. 256GB / 8GB RAM">
+          </div>
+        </div>
+        <div class="fg">
+          <label>Description</label>
+          <textarea id="fDesc" placeholder="Describe the phone condition, specs, accessories included, etc."></textarea>
+        </div>
+        <button class="add-btn" id="addBtn" onclick="addPhone()">+ Add Phone to Store</button>
+      </div>
+    </div>
+
+    <!-- ── TAB: MANAGE PHONES ── -->
+    <div class="tab-panel" id="panel-manage">
+      <div class="panel-title">Manage Phone Listings</div>
+      <div class="panel-sub">All phones currently listed in your store. Delete any listing to remove it from the customer page.</div>
+      <div class="manage-grid" id="manageGrid">
+        <div class="empty-state"><strong>No Phones Added Yet</strong>Go to "Add Phone" to create your first listing.</div>
+      </div>
+    </div>
+
+    <!-- ── TAB: ORDERS ── -->
+    <div class="tab-panel" id="panel-orders">
+      <div class="panel-title">Customer Orders</div>
+      <div class="panel-sub">All purchase enquiries from customers. Click on an order to expand and see full details.</div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+        <button onclick="clearAllOrders()" style="background:none;border:1px solid var(--brd);color:var(--muted);padding:.42rem .9rem;border-radius:7px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:.8rem;transition:all .2s" onmouseover="this.style.borderColor='var(--danger)';this.style.color='var(--danger)'" onmouseout="this.style.borderColor='var(--brd)';this.style.color='var(--muted)'">Clear All Orders</button>
+      </div>
+      <div class="orders-list" id="ordersList">
+        <div class="empty-state"><strong>No Orders Yet</strong>Customer enquiries will appear here once orders are placed.</div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /dashboard -->
+
+<script>
+/* ════════════════════════════════════════
+   CONFIG — change password here
+   ════════════════════════════════════════ */
+const ADMIN_PASSWORD = 'teewhy';
+
+/* ────────────────────────────────────────
+   HELPERS
+   ──────────────────────────────────────── */
+const esc = s => { const d = document.createElement('div'); d.appendChild(document.createTextNode(s||'')); return d.innerHTML; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const DB_NAME = 'PhoneVaultDB';
+const DB_VERSION = 1;
+const IMAGES_STORE = 'images';
+const getPhones = () => JSON.parse(localStorage.getItem('pv_phones') || '[]');
+const getOrders = () => JSON.parse(localStorage.getItem('pv_orders') || '[]');
+const savePhones = d => localStorage.setItem('pv_phones', JSON.stringify(d));
+const saveOrders = d => localStorage.setItem('pv_orders', JSON.stringify(d));
+let dbPromise = null;
+function openDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(IMAGES_STORE)) {
+        db.createObjectStore(IMAGES_STORE, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+function saveImageToDB(id, blob, type) {
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(IMAGES_STORE, 'readwrite');
+    const store = tx.objectStore(IMAGES_STORE);
+    const req = store.put({ id, blob, type, createdAt: new Date().toISOString() });
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  }));
+}
+function getImageFromDB(id) {
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(IMAGES_STORE, 'readonly');
+    const store = tx.objectStore(IMAGES_STORE);
+    const req = store.get(id);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }));
+}
+async function getPhoneImage(p) {
+  if (p && p.imageId) {
+    try {
+      const record = await getImageFromDB(p.imageId);
+      if (record && record.blob) {
+        const url = URL.createObjectURL(record.blob);
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        return url;
+      }
+    } catch (err) {
+      console.warn('IndexedDB image load failed', err);
+    }
+  }
+  return (p && p.image) ? p.image : '';
+}
+const MAX_IMAGE_WIDTH = 1200;
+const MAX_IMAGE_HEIGHT = 1200;
+const COMPRESS_QUALITY = 0.78;
+const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
+const timeAgo = iso => {
+  const s = Math.floor((Date.now() - new Date(iso)) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s/60) + 'm ago';
+  if (s < 86400) return Math.floor(s/3600) + 'h ago';
+  return Math.floor(s/86400) + 'd ago';
+};
+const fmtDate = iso => new Date(iso).toLocaleString('en-NG',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+/* ────────────────────────────────────────
+   TOAST
+   ──────────────────────────────────────── */
+let toastT;
+function showToast(ico, title, body, color) {
+  document.getElementById('tIco').textContent = ico;
+  document.getElementById('tTitle').textContent = title;
+  document.getElementById('tBody').textContent = body;
+  const el = document.getElementById('toast');
+  el.style.borderLeftColor = color || 'var(--orange)';
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 5000);
+}
+function hideToast() { document.getElementById('toast').classList.remove('show'); }
+
+/* ────────────────────────────────────────
+   MODAL
+   ──────────────────────────────────────── */
+let confirmCb = null;
+function showModal(title, msg, cb) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent = msg;
+  confirmCb = cb;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  confirmCb = null;
+}
+document.getElementById('modalConfirm').onclick = () => { if(confirmCb) confirmCb(); closeModal(); };
+document.getElementById('modalOverlay').onclick = e => { if(e.target === document.getElementById('modalOverlay')) closeModal(); };
+
+/* ────────────────────────────────────────
+   LOGIN / LOGOUT
+   ──────────────────────────────────────── */
+function doLogin() {
+  const val = document.getElementById('pwInput').value;
+  const err = document.getElementById('loginErr');
+  if (val === ADMIN_PASSWORD) {
+    err.style.display = 'none';
+    sessionStorage.setItem('pv_auth', '1');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    initDashboard();
+  } else {
+    err.style.display = 'block';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwInput').focus();
+  }
+}
+function doLogout() {
+  sessionStorage.removeItem('pv_auth');
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('pwInput').value = '';
+}
+// Auto-login if session active
+if (sessionStorage.getItem('pv_auth') === '1') {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.addEventListener('DOMContentLoaded', initDashboard);
+}
+
+/* ────────────────────────────────────────
+   TABS
+   ──────────────────────────────────────── */
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+  if (name === 'manage') renderManage();
+  if (name === 'orders') { renderOrders(); markAllRead(); }
+}
+
+/* ────────────────────────────────────────
+   IMAGE UPLOAD
+   ──────────────────────────────────────── */
+let uploadedImageData = null;
+let uploadedImageBlob = null;
+let uploadedImageType = 'image/jpeg';
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const ratio = Math.min(MAX_IMAGE_WIDTH / img.width, MAX_IMAGE_HEIGHT / img.height, 1);
+        const width = Math.round(img.width * ratio);
+        const height = Math.round(img.height * ratio);
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const type = file.type && file.type.startsWith('image/') ? file.type : 'image/jpeg';
+        canvas.toBlob(blob => {
+          if (!blob) return reject(new Error('Unable to compress image'));
+          const reader2 = new FileReader();
+          reader2.onload = () => resolve({ dataUrl: reader2.result, blob, type });
+          reader2.onerror = () => reject(reader2.error);
+          reader2.readAsDataURL(blob);
+        }, type, COMPRESS_QUALITY);
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function previewImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > MAX_IMAGE_SIZE) {
+    showToast('⚠️', 'Image Too Large', 'Please choose an image under 8MB.', '#f59e0b');
+    input.value = ''; return;
+  }
+  try {
+    const result = await compressImage(file);
+    uploadedImageData = result.dataUrl;
+    uploadedImageBlob = result.blob;
+    uploadedImageType = result.type;
+    const prev = document.getElementById('imgPreview');
+    prev.src = uploadedImageData;
+    prev.style.display = 'block';
+    document.getElementById('uploadLabel').style.display = 'none';
+    document.getElementById('uploadArea').classList.add('has-img');
+    document.getElementById('imgRemoveWrap').style.display = 'block';
+    showToast('✅', 'Image Ready', 'Image compressed and preview loaded.', 'var(--success)');
+  } catch (err) {
+    showToast('⚠️', 'Upload Failed', 'Unable to compress the selected image.', '#f59e0b');
+    input.value = '';
+  }
+}
+
+function removeImage() {
+  uploadedImageData = null;
+  document.getElementById('imgPreview').style.display = 'none';
+  document.getElementById('imgPreview').src = '';
+  document.getElementById('uploadLabel').style.display = 'flex';
+  document.getElementById('uploadArea').classList.remove('has-img');
+  document.getElementById('imgRemoveWrap').style.display = 'none';
+  document.getElementById('imgInput').value = '';
+}
+
+/* ────────────────────────────────────────
+   ADD PHONE
+   ──────────────────────────────────────── */
+function addPhone() {
+  const name = document.getElementById('fName').value.trim();
+  const price = document.getElementById('fPrice').value.trim();
+  const cat = document.getElementById('fCat').value;
+  const storage = document.getElementById('fStorage').value.trim();
+  const desc = document.getElementById('fDesc').value.trim();
+
+  if (!name) { showToast('⚠️','Missing Field','Please enter the phone name.','#f59e0b'); document.getElementById('fName').focus(); return; }
+  if (!price || isNaN(Number(price))) { showToast('⚠️','Missing Field','Please enter a valid price.','#f59e0b'); document.getElementById('fPrice').focus(); return; }
+  if (!cat) { showToast('⚠️','Missing Field','Please select a category.','#f59e0b'); document.getElementById('fCat').focus(); return; }
+
+  const btn = document.getElementById('addBtn');
+  btn.disabled = true; btn.textContent = 'Adding…';
+
+  addPhoneWithIndexedDB(name, price, cat, storage, desc, btn);
+}
+
+async function addPhoneWithIndexedDB(name, price, cat, storage, desc, btn) {
+  const phone = {
+    id: uid(),
+    name,
+    price: Number(price),
+    category: cat,
+    storage: storage || '',
+    description: desc + (storage ? (desc ? '\nStorage/RAM: ' : 'Storage/RAM: ') + storage : ''),
+    image: '',
+    imageId: '',
+    createdAt: new Date().toISOString()
+  };
+
+  if (uploadedImageBlob) {
+    phone.imageId = 'img_' + uid();
+    try {
+      await saveImageToDB(phone.imageId, uploadedImageBlob, uploadedImageType);
+    } catch (err) {
+      showToast('⚠️','IndexedDB Failed','Could not save image. Using fallback storage.', '#f59e0b');
+      phone.image = uploadedImageData || '';
+    }
+  }
+
+  const phones = getPhones();
+  phones.unshift(phone);
+  savePhones(phones);
+
+  document.getElementById('fName').value = '';
+  document.getElementById('fPrice').value = '';
+  document.getElementById('fCat').value = '';
+  document.getElementById('fStorage').value = '';
+  document.getElementById('fDesc').value = '';
+  removeImage();
+  btn.disabled = false; btn.textContent = '+ Add Phone to Store';
+
+  updateCounts();
+  showToast('✅', 'Phone Added!', `"${name}" is now live on the store.`, 'var(--success)');
+}
+
+/* ────────────────────────────────────────
+   MANAGE PHONES
+   ──────────────────────────────────────── */
+async function renderManage() {
+  const phones = getPhones();
+  const el = document.getElementById('manageGrid');
+  if (!phones.length) {
+    el.innerHTML = `<div class="empty-state"><strong>No Phones Added Yet</strong>Go to "Add Phone" to create your first listing.</div>`;
+    return;
+  }
+
+  const cards = await Promise.all(phones.map(async p => {
+    const imgSrc = await getPhoneImage(p);
+    return `
+      <div class="mgmt-card">
+        ${imgSrc ? `<img src="${imgSrc}" alt="${esc(p.name)}">` : `<div class="mgmt-no-img">No Image</div>`}
+        <div class="mgmt-body">
+          <div class="mgmt-cond ${p.category === 'old' ? 'used' : ''}">${p.category === 'new' ? '✦  New iphone' : '◈ Pre-Owned'}</div>
+          <div class="mgmt-name">${esc(p.name)}</div>
+          <div class="mgmt-price">₦${Number(p.price).toLocaleString()}</div>
+          <div class="mgmt-desc">${esc(p.description || 'No description')}</div>
+          <button class="del-btn" onclick="deletePhone('${p.id}','${esc(p.name).replace(/'/g,"\\'")}')" >Delete Listing</button>
+        </div>
+      </div>`;
+  }));
+
+  el.innerHTML = cards.join('');
+}
+
+function deletePhone(id, name) {
+  showModal('Delete Phone Listing', `Remove "${name}" from the store? Customers will no longer see it.`, () => {
+    const phones = getPhones().filter(p => p.id !== id);
+    savePhones(phones);
+    renderManage();
+    updateCounts();
+    showToast('🗑️', 'Listing Deleted', `"${name}" has been removed from the store.`, 'var(--danger)');
+  });
+}
+
+/* ────────────────────────────────────────
+   ORDERS
+   ──────────────────────────────────────── */
+async function renderOrders() {
+  const orders = getOrders();
+  const el = document.getElementById('ordersList');
+  if (!orders.length) {
+    el.innerHTML = `<div class="empty-state"><strong>No Orders Yet</strong>Customer enquiries will appear here once orders are placed.</div>`;
+    return;
+  }
+
+  const rows = await Promise.all(orders.map(async o => {
+    let imgSrc = o.phoneImage || '';
+    if ((!imgSrc || (imgSrc.startsWith && imgSrc.startsWith('blob:'))) && o.phoneId) {
+      const phone = getPhones().find(p => p.id === o.phoneId);
+      if (phone) imgSrc = await getPhoneImage(phone);
+    }
+    return `
+      <div class="order-card ${o.read ? '' : 'unread'}" id="order-${o.id}">
+        <div class="order-header" onclick="toggleOrder('${o.id}')">
+          ${imgSrc ? `<img class="order-phone-img" src="${imgSrc}" alt="">` : `<div class="order-phone-no-img">N/A</div>`}
+          <div class="order-meta">
+            <div class="order-phone-name">${esc(o.phoneName)}</div>
+            <div class="order-buyer">From: <strong>${esc(o.customerName)}</strong></div>
+          </div>
+          <span class="order-badge ${o.read ? 'read-badge' : ''}">${o.read ? 'Seen' : 'New'}</span>
+          <div class="order-time">${timeAgo(o.date)}</div>
+        </div>
+        <div class="order-body" id="body-${o.id}">
+          <div class="order-details">
+            <div class="od-item"><div class="od-lbl">Phone Ordered</div><div class="od-val">${esc(o.phoneName)}</div></div>
+            <div class="od-item"><div class="od-lbl">Price</div><div class="od-val">₦${Number(o.phonePrice||0).toLocaleString()}</div></div>
+            <div class="od-item"><div class="od-lbl">Customer Name</div><div class="od-val">${esc(o.customerName)}</div></div>
+            <div class="od-item"><div class="od-lbl">Location</div><div class="od-val">${esc(o.location)}</div></div>
+            <div class="od-item"><div class="od-lbl">WhatsApp</div><div class="od-val">${esc(o.whatsapp)}</div></div>
+            <div class="od-item"><div class="od-lbl">Date & Time</div><div class="od-val">${fmtDate(o.date)}</div></div>
+          </div>
+          ${o.note ? `<div class="order-note"><strong>Customer Note:</strong> ${esc(o.note)}</div>` : ''}
+          <div style="margin-top:1.1rem">
+            <a class="wa-btn" href="https://wa.me/${o.whatsapp.replace(/\D/g,'').replace(/^0/,'234')}" target="_blank">💬 WhatsApp ${esc(o.customerName)}</a>
+            <button class="del-order-btn" onclick="deleteOrder('${o.id}')">🗑 Delete</button>
+          </div>
+        </div>
+      </div>`;
+  }));
+
+  el.innerHTML = rows.join('');
+}
+
+function toggleOrder(id) {
+  const body = document.getElementById('body-' + id);
+  const card = document.getElementById('order-' + id);
+  body.classList.toggle('open');
+  // Mark as read
+  const orders = getOrders();
+  const o = orders.find(x => x.id === id);
+  if (o && !o.read) {
+    o.read = true;
+    saveOrders(orders);
+    card.classList.remove('unread');
+    const badge = card.querySelector('.order-badge');
+    badge.textContent = 'Seen'; badge.classList.add('read-badge');
+    updateCounts();
+    renderNotifPanel();
+  }
+}
+
+function deleteOrder(id) {
+  showModal('Delete Order', 'Remove this order record permanently?', () => {
+    saveOrders(getOrders().filter(o => o.id !== id));
+    renderOrders();
+    updateCounts();
+    renderNotifPanel();
+    showToast('🗑️', 'Order Deleted', 'The order has been removed.', 'var(--danger)');
+  });
+}
+
+function clearAllOrders() {
+  const orders = getOrders();
+  if (!orders.length) { showToast('ℹ️', 'No Orders', 'There are no orders to clear.'); return; }
+  showModal('Clear All Orders', `Delete all ${orders.length} order(s)? This cannot be undone.`, () => {
+    saveOrders([]);
+    renderOrders();
+    updateCounts();
+    renderNotifPanel();
+    showToast('🗑️', 'All Orders Cleared', 'Order history has been wiped.', 'var(--danger)');
+  });
+}
+
+/* ────────────────────────────────────────
+   NOTIFICATION PANEL
+   ──────────────────────────────────────── */
+function toggleNotifPanel() {
+  const p = document.getElementById('notifPanel');
+  p.classList.toggle('open');
+  if (p.classList.contains('open')) renderNotifPanel();
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.notif-bell') && !e.target.closest('.notif-panel')) {
+    document.getElementById('notifPanel').classList.remove('open');
+  }
+});
+
+function renderNotifPanel() {
+  const orders = getOrders();
+  const el = document.getElementById('notifList');
+  if (!orders.length) { el.innerHTML = '<div class="np-empty">No notifications yet.</div>'; return; }
+  el.innerHTML = orders.slice(0, 20).map(o => `
+    <div class="np-item ${o.read ? '' : 'unread'}" onclick="switchTab('orders');document.getElementById('notifPanel').classList.remove('open');setTimeout(()=>toggleOrder('${o.id}'),200)">
+      <div class="np-phone">📦 ${esc(o.phoneName)}</div>
+      <div class="np-buyer">${esc(o.customerName)} · ${esc(o.location)}</div>
+      <div class="np-time">${fmtDate(o.date)}</div>
+    </div>`).join('');
+}
+
+function markAllRead() {
+  const orders = getOrders().map(o => ({ ...o, read: true }));
+  saveOrders(orders);
+  updateCounts();
+  renderNotifPanel();
+  if (document.getElementById('panel-orders').classList.contains('active')) renderOrders();
+}
+
+/* ────────────────────────────────────────
+   COUNT BADGES
+   ──────────────────────────────────────── */
+function updateCounts() {
+  const phones = getPhones();
+  const orders = getOrders();
+  const unread = orders.filter(o => !o.read).length;
+
+  document.getElementById('manageCount').textContent = phones.length;
+  document.getElementById('ordersCount').textContent = orders.length;
+  document.getElementById('ordersCount').style.display = orders.length ? 'inline' : 'none';
+
+  const badge = document.getElementById('notifBadge');
+  badge.textContent = unread;
+  badge.classList.toggle('show', unread > 0);
+}
+
+/* ────────────────────────────────────────
+   BROWSER NOTIFICATIONS PERMISSION
+   ──────────────────────────────────────── */
+function requestAdminNotifs() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().then(p => {
+      if (p === 'granted') showToast('🔔', 'Notifications On', 'You\'ll receive alerts for new orders.');
+    });
+  }
+}
+
+/* ────────────────────────────────────────
+   POLL FOR NEW ORDERS (cross-tab)
+   ──────────────────────────────────────── */
+let lastOrderCount = 0;
+function pollOrders() {
+  const orders = getOrders();
+  const unread = orders.filter(o => !o.read).length;
+  if (unread > lastOrderCount) {
+    const newest = orders.find(o => !o.read);
+    if (newest) {
+      showToast('📦', 'New Order!', `${newest.customerName} wants to buy ${newest.phoneName}`, 'var(--orange)');
+      if (Notification.permission === 'granted') {
+        try { new Notification('📦 New Order — PhoneVault', { body: `${newest.customerName} wants to buy ${newest.phoneName}` }); } catch(e) {}
+      }
+      updateCounts();
+      renderNotifPanel();
+      if (document.getElementById('panel-orders').classList.contains('active')) renderOrders();
+    }
+  }
+  lastOrderCount = unread;
+}
+
+/* ────────────────────────────────────────
+   INIT DASHBOARD
+   ──────────────────────────────────────── */
+function initDashboard() {
+  updateCounts();
+  renderNotifPanel();
+  requestAdminNotifs();
+  lastOrderCount = getOrders().filter(o => !o.read).length;
+  setInterval(pollOrders, 4000); // poll every 4 seconds
+}
+window.addEventListener('storage', () => {
+  updateCounts();
+  renderNotifPanel();
+  if (document.getElementById('panel-manage').classList.contains('active')) renderManage();
+  if (document.getElementById('panel-orders').classList.contains('active')) renderOrders();
+});
+
+// Already logged in (session)
+if (sessionStorage.getItem('pv_auth') === '1') {
+  initDashboard();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhoneVault — teewhy-customers</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060610;--surf:#0f0f1e;--card:#161628;--brd:#22223a;
+  --orange:#ff5a1f;--orange-dim:rgba(255,90,31,.15);--orange-glow:rgba(255,90,31,.3);
+  --teal:#00c9a7;--teal-dim:rgba(0,201,167,.12);
+  --txt:#eeeeff;--muted:#7070a0;--faint:#333355;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--faint);border-radius:3px}
+
+/* ═══════════════ NAVBAR ═══════════════ */
+.nav{
+  position:fixed;inset:0 0 auto 0;z-index:900;
+  height:66px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;
+  background:rgba(6,6,16,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--brd);
+  transition:box-shadow .3s;
+}
+.nav.scrolled{box-shadow:0 4px 30px rgba(0,0,0,.5)}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;text-decoration:none;color:var(--txt);letter-spacing:-.5px}
+.logo b{color:var(--orange)}
+.nav-links{display:flex;list-style:none;gap:2rem;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.875rem;font-weight:500;letter-spacing:.3px;transition:color .2s;position:relative;padding-bottom:2px}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:var(--orange);transition:width .3s}
+.nav-links a:hover{color:var(--txt)}
+.nav-links a:hover::after{width:100%}
+.nav-links .admin-link{color:var(--orange);border:1px solid var(--orange);padding:.35rem .95rem;border-radius:6px;transition:all .25s}
+.nav-links .admin-link::after{display:none}
+.nav-links .admin-link:hover{background:var(--orange);color:#fff}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:5px;background:none;border:none}
+.burger span{display:block;width:22px;height:2px;background:var(--txt);border-radius:2px;transition:all .3s}
+.burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mob-menu{
+  display:none;position:fixed;top:66px;inset-inline:0;z-index:899;
+  background:var(--surf);border-bottom:1px solid var(--brd);
+  padding:1.25rem 2rem;animation:slideDown .25s ease;
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.mob-menu.open{display:block}
+.mob-menu a{display:block;padding:.65rem 0;color:var(--muted);text-decoration:none;font-size:.95rem;font-weight:500;border-bottom:1px solid var(--brd);transition:color .2s;padding-left:.25rem}
+.mob-menu a:last-child{border-bottom:none;margin-top:.5rem;color:var(--orange);font-weight:600}
+.mob-menu a:hover{color:var(--txt)}
+
+/* ═══════════════ HERO ═══════════════ */
+.hero{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:7rem 2rem 5rem;text-align:center;position:relative;overflow:hidden;
+  background:
+    linear-gradient(rgba(6,6,16,.45), rgba(6,6,16,.35)),
+    url("../Real teewhy web/teewhypic/Screenshot_20260615-193336_Gallery.jpg");
+  background-size:1250px;background-position:center;background-repeat:no-repeat;
+  color: #ffffff; /* light text for contrast over image */
+}
+.hero-glow{
+  position:absolute;width:700px;height:700px;top:5%;left:50%;
+  transform:translateX(-50%);
+  background:radial-gradient(circle,rgba(87, 71, 65, 0.106) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hero-glow2{
+  position:absolute;width:400px;height:400px;bottom:-100px;right:-100px;
+  background:radial-gradient(circle,rgba(98, 213, 233, 0.353) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hero-inner{position:relative;z-index:1;max-width:720px}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:var(--orange-dim);border:1px solid rgba(255,90,31,.28);
+  color:var(--orange);padding:.35rem 1rem;border-radius:100px;
+  font-size:.72rem;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:2rem;
+  animation:fadeUp .6s .1s both;
+}
+.hero p{
+  color:rgba(255,255,255,.9);font-size:1.05rem;line-height:1.78;
+  font-size:clamp(2.6rem,7vw,4.8rem);
+  font-weight:800;line-height:1.06;letter-spacing:-2px;
+  margin-bottom:1.5rem;
+.hero .btn-ghost{border-color:rgba(255,255,255,.12);color:inherit;background:transparent}
+}
+.hero h1 .hl{color:var(--orange)}
+.hero p{
+  color:#f9f6f6;font-size:1.05rem;line-height:1.78;
+  max-width:540px;margin:0 auto 2.5rem;
+  animation:fadeUp .6s .3s both;
+}
+.hero-btns{display:flex;gap:.85rem;justify-content:center;flex-wrap:wrap;animation:fadeUp .6s .4s both}
+.hero .btn-ghost{border-color:rgba(34,34,58,.08);color:inherit;background:transparent}
+.btn-fill{background:var(--orange);color:#fff;padding:.82rem 2.1rem;border-radius:9px;text-decoration:none;font-weight:600;font-size:.92rem;transition:all .25s;box-shadow:0 4px 22px var(--orange-glow)}
+.btn-fill:hover{background:#e84c14;transform:translateY(-2px);box-shadow:0 8px 32px var(--orange-glow)}
+.btn-ghost{border:1px solid var(--brd);color:var(--txt);padding:.82rem 2.1rem;border-radius:9px;text-decoration:none;font-weight:500;font-size:.92rem;transition:all .25s}
+.btn-ghost:hover{border-color:var(--muted);background:var(--surf)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════ SECTIONS ═══════════════ */
+.sec{padding:5.5rem 2rem;max-width:1200px;margin:0 auto}
+.sec-hd{display:flex;align-items:center;gap:.8rem;margin-bottom:2.75rem}
+.badge{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;padding:.28rem .8rem;border-radius:5px;color:#fff}
+.badge-o{background:var(--orange)}
+.badge-t{background:var(--teal)}
+.sec-title{font-family:'Syne',sans-serif;font-size:clamp(1.55rem,3.5vw,2.2rem);font-weight:700;letter-spacing:-.5px}
+hr.rule{border:none;border-top:1px solid var(--brd)}
+
+/* ═══════════════ PHONE GRID ═══════════════ */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem}
+.card{
+  background:var(--card);border:1px solid var(--brd);border-radius:18px;overflow:hidden;
+  transition:transform .35s,box-shadow .35s,border-color .35s;
+  display:flex;flex-direction:column;
+}
+.card:hover{transform:translateY(-7px);box-shadow:0 24px 52px rgba(0,0,0,.5),0 0 0 1px rgba(255,90,31,.2);border-color:rgba(255,90,31,.25)}
+.card-img-wrap{position:relative;overflow:hidden}
+.card img{width:100%;height:215px;object-fit:cover;display:block;transition:transform .4s}
+.card:hover img{transform:scale(1.04)}
+.card-no-img{width:100%;height:215px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--surf),var(--brd));color:var(--muted);font-size:.82rem;letter-spacing:.5px}
+.card-body{padding:1.3rem;flex:1;display:flex;flex-direction:column}
+.card-cond{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--orange);margin-bottom:.35rem}
+.card-cond.used{color:var(--teal)}
+.card-name{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:.4rem;line-height:1.3}
+.card-desc{color:var(--muted);font-size:.83rem;line-height:1.58;margin-bottom:.9rem;flex:1;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-price{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:var(--orange);margin-bottom:1rem}
+.buy-btn{width:100%;background:var(--orange);color:#fff;border:none;padding:.76rem;border-radius:9px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .22s;font-family:'Outfit',sans-serif;letter-spacing:.3px}
+.buy-btn:hover{background:#e84c14;box-shadow:0 4px 20px var(--orange-glow);transform:scale(1.02)}
+.empty{grid-column:1/-1;text-align:center;padding:4.5rem 2rem;color:var(--muted);font-size:.95rem;line-height:1.6}
+.empty strong{display:block;font-family:'Syne',sans-serif;font-size:1.1rem;margin-bottom:.5rem;color:var(--faint)}
+
+/* ═══════════════ CONTACTS ═══════════════ */
+.contact-box{background:var(--surf);border:1px solid var(--brd);border-radius:22px;padding:3rem}
+.c-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:2rem;margin-top:2.25rem}
+.c-item{display:flex;align-items:flex-start;gap:1rem}
+.c-ico{width:46px;height:46px;background:var(--orange-dim);border:1px solid rgba(255,90,31,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0}
+.c-lbl{font-size:.68rem;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted);margin-bottom:.3rem;font-weight:600}
+.c-val{font-weight:500;color:var(--txt);font-size:.93rem}
+.c-val a{color:var(--txt);text-decoration:none;transition:color .2s}
+.c-val a:hover{color:var(--orange)}
+
+/* ═══════════════ ADDRESS ═══════════════ */
+.addr-box{
+  background:linear-gradient(135deg,rgba(255,90,31,.07) 0%,rgba(0,201,167,.04) 100%);
+  border:1px solid rgba(255,90,31,.2);border-radius:22px;padding:3rem;text-align:center;
+}
+.addr-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:1.25rem}
+.addr-text{font-size:1.05rem;line-height:2;color:var(--txt)}
+.addr-text span{color:var(--muted);font-size:.92rem}
+
+/* ═══════════════ FOOTER ═══════════════ */
+footer{text-align:center;padding:2rem;color:var(--muted);font-size:.82rem;border-top:1px solid var(--brd)}
+
+/* ═══════════════ TOAST ═══════════════ */
+.toast{
+  position:fixed;bottom:1.75rem;right:1.75rem;z-index:9999;
+  background:var(--surf);border:1px solid var(--brd);border-left:3px solid var(--orange);
+  border-radius:14px;padding:1.05rem 1.35rem 1.05rem 1.1rem;
+  max-width:320px;display:flex;align-items:flex-start;gap:.8rem;
+  box-shadow:0 12px 40px rgba(0,0,0,.45);
+  transform:translateX(115%);transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;
+}
+.toast.show{transform:translateX(0);pointer-events:all}
+.t-ico{font-size:1.2rem;flex-shrink:0;margin-top:1px}
+.t-title{font-weight:600;font-size:.87rem;margin-bottom:.18rem}
+.t-body{color:var(--muted);font-size:.79rem;line-height:1.45}
+.t-close{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.95rem;flex-shrink:0;padding:0;line-height:1}
+
+/* ═══════════════ RESPONSIVE ═══════════════ */
+@media(max-width:768px){
+  .nav-links{display:none}
+  .burger{display:flex}
+  .nav{padding:0 1.5rem}
+  .sec{padding:4rem 1.25rem}
+  .contact-box,.addr-box{padding:2rem 1.5rem}
+  .hero{padding:5.5rem 1.25rem 4rem}
+  .grid{grid-template-columns:repeat(2,minmax(180px,1fr));gap:1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast">
+  <div class="t-ico" id="tIco">🔔</div>
+  <div>
+    <div class="t-title" id="tTitle">Notification</div>
+    <div class="t-body" id="tBody"></div>
+  </div>
+  <button class="t-close" onclick="hideToast()">✕</button>
+</div>
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<nav class="nav" id="nav">
+  <a href="#home" class="logo">TEEWHY<b>Gadgets</b></a>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#new-phones">New Phones</a></li>
+    <li><a href="#old-phones">Old Phones</a></li>
+    <li><a href="#contacts">Contacts</a></li>
+    <li><a href="#address">Address</a></li>
+    <li><a href="admin.html" class="admin-link">Admin</a></li>
+  </ul>
+  <button class="burger" id="burger" onclick="toggleNav()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#home" onclick="closeNav()">Home</a>
+  <a href="#new-phones" onclick="closeNav()">New Phones</a>
+  <a href="#old-phones" onclick="closeNav()">Old Phones</a>
+  <a href="#contacts" onclick="closeNav()">Contacts</a>
+  <a href="#address" onclick="closeNav()">Address</a>
+  <a href="admin.html">Admin Panel →</a>
+</div>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero" id="home">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-inner">
+    <div class="hero-pill">📍 Mayfair, No. 06, Ede Road</div>
+    <h1> <span class="hl">Where quality meets <br>Peace of Mind</span><br> And Prices</h1>
+    <p>Discover brand-new and quality pre-owned smartphones. Trusted seller, best deals, fast enquiry. Just click <em>Purchase</em> to get started.</p>
+    <div class="hero-btns">
+      <a href="#new-phones" class="btn-fill">Shop New Phones</a>
+      <a href="#old-phones" class="btn-ghost">View Pre-Owned</a>
+    </div>
+  </div>
+  
+</section>
+
+<hr class="rule">
+
+<!-- ═══════════════ NEW PHONES ═══════════════ -->
+<section class="sec" id="new-phones">
+  <div class="sec-hd">
+    <span class="badge badge-o">New</span>
+    <h2 class="sec-title">Brand New Iphones</h2>
+  </div>
+  <div class="grid" id="newGrid">
+    <div class="empty">
+      <strong>No Listings Yet</strong>
+      New phones will appear here once the admin adds them.
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ═══════════════ OLD PHONES ═══════════════ -->
+<section class="sec" id="old-phones">
+  <div class="sec-hd">
+    <span class="badge badge-t">Pre-Owned/used</span>
+    <h2 class="sec-title">Pre-Owned/used Iphones</h2>
+  </div>
+  <div class="grid" id="oldGrid">
+    <div class="empty">
+      <strong>No Listings Yet</strong>
+      Pre-owned phones will appear here once the admin adds them.
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ═══════════════ CONTACTS ═══════════════ -->
+<section class="sec" id="contacts">
+  <div class="contact-box">
+    <div class="sec-hd" style="margin-bottom:0">
+      <span class="badge badge-o">Contact</span>
+      <h2 class="sec-title">Reach Us</h2>
+    </div>
+    <div class="c-grid">
+      <div class="c-item">
+        <div class="c-ico">📞</div>
+        <div>
+          <div class="c-lbl">Phone Number</div>
+          <div class="c-val"><a href="tel:08106950864">08106950864</a></div>
+        </div>
+      </div>
+      <div class="c-item">
+        <div class="c-ico">✉️</div>
+        <div>
+          <div class="c-lbl">Email Address</div>
+          <div class="c-val"><a href="mailto:praiselatunde@gmail.com">praiselatunde@gmail.com</a></div>
+        </div>
+      </div>
+      <div class="c-item">
+        <div class="c-ico">💬</div>
+        <div>
+          <div class="c-lbl">WhatsApp</div>
+          <div class="c-val"><a href="https://wa.me/2348135862626" target="_blank">Chat on WhatsApp</a></div>
+        </div>
+      </div>
+    <div class="c-item">
+        <div class="c-ico">【ꚠ】</div>
+        <div>
+          <div class="c-lbl">Tiktok</div>
+          <div class="c-val"><a href="https://vm.tiktok.com/ZS9YcYWJVp5Jp-RUQxV/" target="_blank">TIKTOK</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ ADDRESS ═══════════════ -->
+<section class="sec" id="address" style="padding-top:0">
+  <div class="addr-box">
+    <div class="sec-hd" style="justify-content:center;margin-bottom:1.25rem">
+      <span class="badge badge-o">Location</span>
+      <h2 class="sec-title">Visit Our Store</h2>
+    </div>
+    <p class="addr-text">
+      <strong> No. 04, Ede Road, opposite osogbo ede garage, Mayfair, ILE-IFE.</strong><br>
+      <span>Open Monday – Saturday &nbsp;|&nbsp; 9 AM – 6 PM</span>
+    </p>
+  </div>
+</section>
+
+<footer>
+  © 2024 by deevon &nbsp;·&nbsp; master coder and debbuger  &nbsp;·&nbsp; 08135862626 &nbsp;·&nbsp; praiselatunde@gmail.com <br>  <span> @  Dee Von</span>
+</footer>
+
+<script>
+/* ──────── HELPERS ──────── */
+const DB_NAME = 'PhoneVaultDB';
+const DB_VERSION = 1;
+const IMAGES_STORE = 'images';
+const getPhones = () => JSON.parse(localStorage.getItem('pv_phones') || '[]');
+const esc = s => { const d = document.createElement('div'); d.appendChild(document.createTextNode(s||'')); return d.innerHTML; };
+
+let dbPromise = null;
+function openDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(IMAGES_STORE)) {
+        db.createObjectStore(IMAGES_STORE, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+function getImageFromDB(id) {
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(IMAGES_STORE, 'readonly');
+    const store = tx.objectStore(IMAGES_STORE);
+    const req = store.get(id);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }));
+}
+async function getPhoneImage(p) {
+  if (p.imageId) {
+    try {
+      const record = await getImageFromDB(p.imageId);
+      if (record && record.blob) {
+        const url = URL.createObjectURL(record.blob);
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        return url;
+      }
+    } catch (e) {
+      console.warn('IndexedDB image load failed', e);
+    }
+  }
+  return p.image || '';
+}
+
+/* ──────── TOAST ──────── */
+let toastT;
+function showToast(ico, title, body) {
+  document.getElementById('tIco').textContent = ico;
+  document.getElementById('tTitle').textContent = title;
+  document.getElementById('tBody').textContent = body;
+  const el = document.getElementById('toast');
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 5500);
+}
+function hideToast() { document.getElementById('toast').classList.remove('show'); }
+
+/* ──────── NAV ──────── */
+function toggleNav() {
+  document.getElementById('mobMenu').classList.toggle('open');
+  document.getElementById('burger').classList.toggle('open');
+}
+function closeNav() {
+  document.getElementById('mobMenu').classList.remove('open');
+  document.getElementById('burger').classList.remove('open');
+}
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 30);
+});
+
+/* ──────── RENDER ──────── */
+async function renderPhones() {
+  const phones = getPhones();
+  const newPhones = await Promise.all(phones.filter(p => p.category === 'new').map(async p => ({ ...p, imageUrl: await getPhoneImage(p) })));
+  const oldPhones = await Promise.all(phones.filter(p => p.category === 'old').map(async p => ({ ...p, imageUrl: await getPhoneImage(p) })));
+  buildGrid('newGrid', newPhones, 'new');
+  buildGrid('oldGrid', oldPhones, 'old');
+}
+
+function buildGrid(id, list, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><strong>No Listings Yet</strong>${type === 'new' ? 'New' : 'Pre-owned'} phones will appear here once added.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(p => {
+    const imgSrc = p.imageUrl || p.image || '';
+    return `
+    <div class="card">
+      <div class="card-img-wrap">
+        ${imgSrc ? `<img src="${imgSrc}" alt="${esc(p.name)}">` : `<div class="card-no-img">No Image Available</div>`}
+      </div>
+      <div class="card-body">
+        <div class="card-cond ${p.category === 'old' ? 'used' : ''}">${p.category === 'new' ? '✦ Brand New Iphone' : '◈ Pre-Owned'}</div>
+        <div class="card-name">${esc(p.name)}</div>
+        <div class="card-desc">${esc(p.description || 'No description provided.')}</div>
+        <div class="card-price">₦${Number(p.price).toLocaleString()}</div>
+        <button class="buy-btn" onclick="location.href='purchase.html?id=${p.id}'">Purchase Now →</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ──────── NOTIFICATIONS ──────── */
+function askNotifPermission() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'default') {
+    setTimeout(() => {
+      Notification.requestPermission().then(p => {
+        if (p === 'granted') showToast('🔔', 'Notifications Enabled', 'You\'ll now receive deal alerts and updates!');
+      });
+    }, 3500);
+  }
+}
+
+/* ──────── INIT ──────── */
+renderPhones();
+askNotifPermission();
+window.addEventListener('storage', renderPhones);
+</script>
+</body>
+</html>
